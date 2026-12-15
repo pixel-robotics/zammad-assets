@@ -1,0 +1,79 @@
+<div class="profile">
+  <div class="profile-window">
+    <div class="profile-section vertical centered">
+      <div class="align-right profile-action js-action"></div>
+      <span class="avatar avatar--organization size-80"><%- @Icon('package') %></span>
+      <h1><%= @asset.name %></h1>
+      <% if !@asset.active: %>
+        <div class="text-muted"><%- @T('Inactive') %></div>
+      <% end %>
+    </div>
+
+    <div class="profile-section">
+      <div class="profile-details horizontal wrap">
+        <div class="profile-detailsEntry">
+          <label><%- @T('Type') %></label>
+          <%= @assetType?.name || '-' %>
+        </div>
+        <div class="profile-detailsEntry">
+          <label><%- @T('Organization') %></label>
+          <% if @organization: %>
+            <a href="<%- @organization.uiUrl() %>"><%= @organization.displayName() %></a>
+          <% else: %>
+            -
+          <% end %>
+        </div>
+        <% for attribute in @details: %>
+          <div class="profile-detailsEntry">
+            <label><%- @T(attribute.display) %></label>
+            <%- @P(@asset, attribute.name) %>
+          </div>
+        <% end %>
+        <% if @asset.note: %>
+          <div class="profile-detailsEntry" style="width: 100%;">
+            <label><%- @T('Note') %></label>
+            <div class="asset-note"><%= @asset.note %></div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="profile-section">
+      <label><%- @T('Linked assets') %></label>
+      <% if _.isEmpty(@assetGroups): %>
+        <p class="text-muted"><%- @T('This asset is not linked to other assets.') %></p>
+      <% end %>
+      <% for group in @assetGroups: %>
+        <h3><%- @T(group.label) %></h3>
+        <div class="tasks tasks--standalone">
+          <% for linked in group.assets: %>
+            <div class="task">
+              <div class="icon-holder"><%- @Icon('package') %></div>
+              <div class="task-text">
+                <a class="name" href="<%- linked.uiUrl() %>"><%= linked.name %></a>
+                <%= linked.assetType()?.name %><% if linked.organizationRecord(): %>, <%= linked.organizationRecord().displayName() %><% end %>
+              </div>
+              <% if @canManage: %>
+                <a class="list-item-delete js-unlink" data-object="Asset" data-object-id="<%= linked.id %>" data-link-type="<%= group.type %>" title="<%- @Ti('Remove link') %>">
+                  <%- @Icon('diagonal-cross') %>
+                </a>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+      <% if @canManage: %>
+        <div class="btn btn--text btn--create js-linkAsset"><%- @Icon('plus-small') %> <span><%- @T('Link asset') %></span></div>
+      <% end %>
+    </div>
+
+    <div class="profile-section">
+      <label><%- @T('Tickets') %></label>
+      <% if _.isEmpty(@tickets): %>
+        <p class="text-muted"><%- @T('No tickets are linked to this asset yet. Link it from the Assets sidebar of a ticket.') %></p>
+      <% else: %>
+        <div class="js-tickets"></div>
+      <% end %>
+    </div>
+  </div>
+</div>

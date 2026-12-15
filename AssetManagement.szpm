@@ -1,0 +1,14 @@
+{
+  "name": "AssetManagement",
+  "version": "1.0.0",
+  "vendor": "Logivations GmbH",
+  "license": "AGPL-3.0",
+  "url": "https://github.com/pixel-robotics/zammad-assets",
+  "description": [
+    {
+      "language": "en",
+      "text": "Assets and asset types managed by admins, linked to tickets and to each other."
+    }
+  ],
+  "files": []
+}

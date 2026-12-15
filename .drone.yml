@@ -1,0 +1,138 @@
+---
+kind: pipeline
+type: docker
+name: Build zammad-assets latest docker image
+
+platform:
+  arch: amd64
+  os: linux
+
+trigger:
+  branch:
+  - master
+  event:
+  - push
+
+volumes:
+- name: dockersock
+  host:
+    path: /var/run/docker.sock
+
+image_pull_secrets:
+- dockerconfig_prd
+
+node:
+  build: whapp
+
+steps:
+- name: build zammad-assets docker image
+  image: plugins/docker:20.14
+  environment:
+    DOCKER_BUILDKIT: 1
+  volumes:
+  - name: dockersock
+    path: /var/run/docker.sock
+  settings:
+    pull_image: true
+    dockerfile: Dockerfile
+    context: ./
+    registry: quay.io
+    repo: quay.io/logivations/hardware-helpdesk
+    privileged: true
+    purge: false
+    tags:
+      - latest
+      - latest_${DRONE_COMMIT_SHA}
+    username:
+      from_secret: DOCKER_QUAY_USERNAME
+    password:
+      from_secret: DOCKER_QUAY_PASSWORD
+
+---
+kind: pipeline
+type: docker
+name: Build zammad-assets release docker image
+
+platform:
+  arch: amd64
+  os: linux
+
+trigger:
+  event:
+  - tag
+  ref:
+  - refs/tags/v*
+
+volumes:
+- name: dockersock
+  host:
+    path: /var/run/docker.sock
+
+image_pull_secrets:
+- dockerconfig_prd
+
+node:
+  build: whapp
+
+steps:
+- name: build zammad-assets docker image
+  image: plugins/docker:20.14
+  environment:
+    DOCKER_BUILDKIT: 1
+  volumes:
+  - name: dockersock
+    path: /var/run/docker.sock
+  settings:
+    pull_image: true
+    dockerfile: Dockerfile
+    context: ./
+    registry: quay.io
+    repo: quay.io/logivations/hardware-helpdesk
+    privileged: true
+    purge: false
+    tags:
+      - ${DRONE_TAG##v}
+    username:
+      from_secret: DOCKER_QUAY_USERNAME
+    password:
+      from_secret: DOCKER_QUAY_PASSWORD
+
+---
+kind: pipeline
+type: docker
+name: PR validation build zammad-assets
+
+platform:
+  arch: amd64
+  os: linux
+
+trigger:
+  event:
+  - pull_request
+
+volumes:
+- name: dockersock
+  host:
+    path: /var/run/docker.sock
+
+image_pull_secrets:
+- dockerconfig_prd
+
+node:
+  build: whapp
+
+steps:
+- name: build zammad-assets docker image
+  image: plugins/docker:20.14
+  environment:
+    DOCKER_BUILDKIT: 1
+  volumes:
+  - name: dockersock
+    path: /var/run/docker.sock
+  settings:
+    pull_image: true
+    dockerfile: Dockerfile
+    context: ./
+    repo: quay.io/logivations/hardware-helpdesk
+    privileged: true
+    dry_run: true

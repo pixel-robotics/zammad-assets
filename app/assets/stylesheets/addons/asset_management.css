@@ -1,0 +1,106 @@
+.avatar--organization.size-80 .icon-package {
+  width: 32px;
+  height: 32px;
+  fill: currentColor;
+}
+
+.asset-note {
+  white-space: pre-wrap;
+}
+
+.asset-floating {
+  position: fixed;
+  z-index: 1060;
+}
+
+.asset-floating > .dropdown-menu {
+  display: block;
+  top: 0;
+  left: 0;
+  margin: 0;
+}
+
+.asset-filterToggle {
+  flex: none;
+  display: flex;
+  align-items: center;
+  margin-left: 4px;
+  padding: 0 2px;
+  color: var(--text-muted);
+  opacity: 0.5;
+  cursor: pointer;
+}
+
+.asset-filterToggle:hover,
+.asset-filterToggle.is-active {
+  opacity: 1;
+}
+
+.asset-filterToggle.is-active {
+  color: var(--highlight);
+}
+
+.asset-filterToggle svg {
+  width: 10px;
+  height: 10px;
+  fill: currentColor;
+}
+
+.asset-filterPopover {
+  min-width: 220px;
+  padding: 10px;
+  text-align: left;
+}
+
+.asset-filterPopover .form-control {
+  margin-bottom: 6px;
+}
+
+.asset-filterPopover-list {
+  max-height: 260px;
+  margin-bottom: 6px;
+  overflow-y: auto;
+}
+
+.asset-filterPopover-list .checkbox-replacement {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  margin: 0;
+  padding: 4px 0;
+  white-space: nowrap;
+}
+
+.asset-filterEmpty {
+  padding: 20px 0;
+  text-align: center;
+}
+
+.asset-columnHandle {
+  display: flex;
+  color: var(--text-muted);
+  cursor: grab;
+}
+
+.asset-columnHandle svg {
+  width: 10px;
+  height: 14px;
+  fill: currentColor;
+}
+
+.asset-filterPopover > .btn {
+  display: block;
+  margin: 0;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.js-assetIndex .table-overview {
+  overflow-x: auto;
+}
+
+.js-assetIndex .table-overview .js-pager {
+  position: sticky;
+  left: 0;
+}

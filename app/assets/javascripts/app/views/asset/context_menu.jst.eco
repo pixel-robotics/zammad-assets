@@ -1,0 +1,12 @@
+<div class="dropdown dropdown--actions open asset-floating js-assetFloating">
+  <ul class="dropdown-menu" role="menu">
+    <% for action in @actions: %>
+      <li role="presentation" class="<%= action.class %>" data-asset-action="<%= action.name %>">
+        <a role="menuitem" tabindex="-1">
+          <span class="dropdown-iconSpacer"><%- @Icon(action.icon) %></span>
+          <%- @T(action.display) %>
+        </a>
+      </li>
+    <% end %>
+  </ul>
+</div>

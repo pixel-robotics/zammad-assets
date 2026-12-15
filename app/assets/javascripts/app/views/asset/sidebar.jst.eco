@@ -1,0 +1,19 @@
+<% if _.isEmpty(@assets): %>
+  <div class="sidebar-block">
+    <p class="text-muted"><%- @T('No assets linked. Use "Link asset" to add the robot or device this ticket is about.') %></p>
+  </div>
+<% end %>
+<% for asset in @assets: %>
+  <div class="sidebar-block">
+    <label class="horizontal">
+      <a href="<%- asset.uiUrl() %>"><%= asset.name %></a>
+      <div class="list-item-delete js-unlink" data-asset-id="<%= asset.id %>" title="<%- @Ti('Remove link') %>">
+        <%- @Icon('diagonal-cross') %>
+      </div>
+    </label>
+    <%= asset.assetType()?.name %><% if asset.organizationRecord(): %>, <%= asset.organizationRecord().displayName() %><% end %><br>
+    <% for attribute in asset.detailAttributes(): %>
+      <%- @T(attribute.display) %>: <%- @P(asset, attribute.name) %><br>
+    <% end %>
+  </div>
+<% end %>

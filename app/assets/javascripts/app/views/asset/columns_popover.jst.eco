@@ -1,0 +1,19 @@
+<div class="dropdown open asset-floating js-assetFloating">
+  <div class="dropdown-menu asset-filterPopover">
+    <div class="checkbox checkbox--list asset-filterPopover-list js-columnList">
+      <% for column in @columns: %>
+        <label class="checkbox-replacement">
+          <span class="asset-columnHandle js-columnHandle"><%- @Icon('draggable') %></span>
+          <input type="checkbox" value="<%= column.name %>"<%= ' checked' if _.contains(@shown, column.name) %>>
+          <%- @Icon('checkbox', 'icon-unchecked') %>
+          <%- @Icon('checkbox-checked', 'icon-checked') %>
+          <span class="label-text"><%- @T(column.display) %></span>
+        </label>
+      <% end %>
+    </div>
+    <button type="button" class="btn btn--text btn--small js-resetColumns"><%- @T('Reset to default') %></button>
+    <% if @canSetDefault: %>
+      <button type="button" class="btn btn--text btn--small js-defaultColumns"><%- @T('Use for all users') %></button>
+    <% end %>
+  </div>
+</div>

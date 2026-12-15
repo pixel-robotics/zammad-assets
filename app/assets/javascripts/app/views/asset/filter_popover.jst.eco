@@ -1,0 +1,21 @@
+<div class="dropdown open asset-floating js-assetFloating">
+  <div class="dropdown-menu asset-filterPopover">
+    <% if @type is 'text': %>
+      <input type="text" class="form-control" value="<%= @value %>" placeholder="<%- @Ti('Contains') %>" autocomplete="off">
+    <% else if _.isEmpty(@options): %>
+      <p class="text-muted"><%- @T('No entries') %></p>
+    <% else: %>
+      <div class="checkbox checkbox--list asset-filterPopover-list">
+        <% for option in @options: %>
+          <label class="checkbox-replacement">
+            <input type="checkbox" value="<%= option.value %>"<%= ' checked' if _.contains(@value || [], option.value) %>>
+            <%- @Icon('checkbox', 'icon-unchecked') %>
+            <%- @Icon('checkbox-checked', 'icon-checked') %>
+            <span class="label-text"><%= option.name %></span>
+          </label>
+        <% end %>
+      </div>
+    <% end %>
+    <button type="button" class="btn btn--text btn--small js-clearFilter"><%- @T('Clear') %></button>
+  </div>
+</div>

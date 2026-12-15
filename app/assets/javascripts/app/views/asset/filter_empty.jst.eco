@@ -1,0 +1,1 @@
+<p class="asset-filterEmpty text-muted js-assetFilterEmpty"><%- @T('No entries') %></p>
