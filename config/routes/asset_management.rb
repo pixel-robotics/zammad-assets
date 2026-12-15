@@ -12,6 +12,7 @@ Zammad::Application.routes.draw do
   match api_path + '/assets/search',      to: 'assets#search',       via: %i[get post]
   match api_path + '/assets/facets',      to: 'assets#facets',       via: :get
   match api_path + '/assets/default_columns', to: 'assets#default_columns', via: :put
+  match api_path + '/assets/attributes',  to: 'assets#attributes',   via: :get
   match api_path + '/assets/:id',         to: 'assets#show',         via: :get
   match api_path + '/assets',             to: 'assets#create',       via: :post
   match api_path + '/assets/:id',         to: 'assets#update',       via: :put

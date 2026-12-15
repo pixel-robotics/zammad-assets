@@ -1,6 +1,6 @@
 {
   "name": "AssetManagement",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "vendor": "Logivations GmbH",
   "license": "AGPL-3.0",
   "url": "https://github.com/pixel-robotics/zammad-assets",

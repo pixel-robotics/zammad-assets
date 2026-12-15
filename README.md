@@ -3,7 +3,8 @@
 Assets (robots, chargers, sensors, …) for Zammad. Admins create asset types and assets in the
 UI, agents link assets to tickets, and assets can be linked to each other as parent, child or related asset.
 
-Built for Zammad 7.3.1, commit `0ea7dd4f` (the image `ghcr.io/zammad/zammad:7.3.1-0033`), legacy (CoffeeScript) agent UI.
+Built for Zammad 7.3.1, commit `0ea7dd4f` (the image `ghcr.io/zammad/zammad:7.3.1-0033`), for the legacy (CoffeeScript)
+agent UI and the new (Vue) desktop UI.
 
 ## What it adds
 
@@ -20,8 +21,23 @@ Built for Zammad 7.3.1, commit `0ea7dd4f` (the image `ghcr.io/zammad/zammad:7.3.
 Agents (`ticket.agent`) can read assets and link them to tickets they may update. Customers see no asset pages, only the names in the ticket field.
 
 Links are stored in Zammad's own `links` table (`Link::Object` `Asset`). The core ticket link widgets of the legacy and
-the new UI only show ticket and knowledge base links, so asset links stay out of them. The new (BETA) desktop UI and the
-mobile UI do not show assets.
+the new UI only show ticket and knowledge base links, so asset links stay out of them. The mobile UI does not show assets.
+
+### New desktop UI (Vue)
+
+The same functions for agents, in `app/frontend/apps/desktop/` (picked up by the plugin directories of the new UI, no core
+file is changed):
+
+| Where | What |
+|---|---|
+| Left navigation → **Assets** (`/assets`) | List and search, sorting by a click on the column header. Every column has a filter (funnel; Ctrl+click on the header opens it, Shift+click clears it). **Columns** chooses and orders the columns (drag and drop, or Alt+↑/↓), stored in the same user preference as in the legacy UI; admins can make their choice the default. Row menu and right click: Open, Edit, Link asset, Delete. Admins see **New Asset**. |
+| Asset page (`/assets/<id>`, also `/asset/<id>`) | Fields, parent/child/related assets, linked tickets. Admins: Edit, Delete, Link asset. |
+| Ticket → **Assets** sidebar | Linked assets with their fields. Agents link and unlink assets. |
+| Ticket field **Asset** | A regular object attribute, works without anything else. |
+
+The admin settings (Objects → Asset, Manage → Asset Types) stay in the legacy admin interface, as all admin settings of
+Zammad 7.3. The Vue pages use the REST API below (`GET /assets/attributes` gives them the asset fields), the forms use the
+field types of the new UI. Asset pages are not kept as taskbar tabs: the taskbar of the new UI knows only core objects.
 
 ## REST API
 
@@ -36,6 +52,7 @@ All under `/api/v1`, token auth (`Authorization: Token token=…`).
 | GET | `/assets/:id/links` | `ticket.agent` or `admin.asset` |
 | POST, DELETE | `/assets/:id/links` | ticket: update access to the ticket; asset: `admin.asset` |
 | GET | `/assets/facets` (values of the list fields that assets use) | `ticket.agent` or `admin.asset` |
+| GET | `/assets/attributes` (asset fields with their screens for the current user) | `ticket.agent` or `admin.asset` |
 | PUT | `/assets/default_columns` `{ "columns": [...] }` | `admin.asset` |
 
 Asset fields are plain attributes of the asset, named as in Objects. `/assets/search` also filters by them:
@@ -58,8 +75,9 @@ always `normal`. A type that is still used by assets cannot be deleted (422).
 ## Build and deploy
 
 The `Dockerfile` starts from the official Zammad image (`ZAMMAD_IMAGE`, now `ghcr.io/zammad/zammad:7.3.1-0033`), puts
-the `.zpm` into `packages/install/`, unpacks it and precompiles the legacy UI assets. `zammad-init` registers the
-package and runs its migrations when the stack starts. The new (Vite) UI is taken from the base image unchanged.
+the `.zpm` into `packages/install/`, unpacks it, installs the node modules of the base image's `package.json` and
+precompiles both UIs: the legacy assets and the new (Vite) UI with the Vue pages of the package. `zammad-init` registers
+the package and runs its migrations when the stack starts.
 
 ```bash
 docker build -t zammad-assets:dev .
@@ -86,10 +104,11 @@ Against a running `zammad-docker-compose` stack (project `zammad-local`, overrid
 ```bash
 ./script/dev_sync.sh            # Ruby changes: copy files, run package migrations, restart
 ./script/dev_sync.sh --assets   # also CoffeeScript/eco/CSS: precompile the legacy UI assets
+./script/dev_sync.sh --vite     # also the Vue pages: build the new UI (installs node modules once)
 ```
 
 `dev_assets.sh` copies a `node` binary into the Rails container (the runtime image has none) and runs
-`assets:precompile` without the Vite part, then copies the new files to the nginx container. Everything is lost when the
+`assets:precompile` (with `--vite` including the Vite build), then copies the new files to the nginx container. Everything is lost when the
 containers are recreated; the image build is the real install path.
 
 ## Zammad upgrades
@@ -101,6 +120,10 @@ change. Before an upgrade, build the image with the new Zammad commit and check 
 - `App.UiElement.object_manager_attribute.dataScreens` (screens of new Asset fields, `asset_object_manager.coffee`)
 - `App.ControllerTable#renderEmptyList` and the `.js-sort` header click (asset list filters)
 - `Transaction::Backend::Sync` (linking the asset of the ticket field)
+- New UI: the plugin directories (`pages/*/routes.ts`, `TicketSidebar/plugins/`, `initializer/assets/*.svg`), the route
+  meta `mainNavigation`, and the components the Vue pages use (`CommonSimpleTable`, `CommonFlyout`, `CommonPopover`,
+  `Form`, `getFieldFromAttribute`). The image build fails on a broken import; `pnpm exec vue-tsc --noEmit` in a Zammad
+  checkout with `app/frontend` of this package copied in finds the rest.
 
 ## Uninstall
 
