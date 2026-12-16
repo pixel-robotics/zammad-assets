@@ -4,6 +4,8 @@
 import { computed, onActivated, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
+import useMetaTitle from '#shared/composables/useMetaTitle.ts'
+
 import CommonButton from '#desktop/components/CommonButton/CommonButton.vue'
 import CommonLoader from '#desktop/components/CommonLoader/CommonLoader.vue'
 import CommonSectionContainer from '#desktop/components/CommonSectionContainer/CommonSectionContainer.vue'
@@ -72,6 +74,12 @@ onActivated(() => {
 })
 
 const asset = computed(() => collections.value.Asset?.[assetId.value])
+
+// The router sets the route title ("Asset") on navigation; show the asset name once it is loaded.
+const { setViewTitle } = useMetaTitle()
+watch(asset, (current) => {
+  if (current) setViewTitle(current.name, false)
+})
 
 const linksOf = (object: string) => links.value.filter((link) => link.link_object === object)
 
@@ -230,61 +238,67 @@ const breadcrumbItems = computed(() => [
         </CommonSectionContainer>
 
         <CommonSectionContainer :label="__('Linked assets')">
-          <CommonLabel v-if="!assetGroups.length" class="block text-muted!">
-            {{ $t('This asset is not linked to other assets.') }}
-          </CommonLabel>
-          <div v-for="group in assetGroups" :key="group.type" class="mb-3 flex flex-col gap-1.5">
-            <CommonLabel tag="h3" size="small" class="text-muted!">{{
-              $t(group.label)
-            }}</CommonLabel>
-            <ul class="flex flex-col gap-1">
-              <li
-                v-for="linked in group.assets"
-                :key="linked.id"
-                class="group flex items-center gap-2"
-              >
-                <CommonIcon
-                  name="asset-box-seam"
-                  size="xs"
-                  class="shrink-0 text-muted"
-                  decorative
-                />
-                <CommonLink :link="`/assets/${linked.id}`" internal size="medium">
-                  {{ linked.name }}
-                </CommonLink>
-                <CommonLabel size="small" class="grow truncate text-muted!">
-                  {{
-                    [
-                      assetType(linked.asset_type_id)?.name,
-                      organization(linked.organization_id)?.name,
-                    ]
-                      .filter(Boolean)
-                      .join(', ')
-                  }}
-                </CommonLabel>
-                <CommonButton
-                  v-if="canManage()"
-                  v-tooltip="$t('Remove link')"
-                  icon="x-lg"
-                  size="small"
-                  variant="remove"
-                  class="opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
-                  :aria-label="$t('Remove link')"
-                  @click="unlink('Asset', linked.id, group.type)"
-                />
-              </li>
-            </ul>
+          <div class="flex flex-col items-start">
+            <CommonLabel v-if="!assetGroups.length" class="text-muted!">
+              {{ $t('This asset is not linked to other assets.') }}
+            </CommonLabel>
+            <div
+              v-for="group in assetGroups"
+              :key="group.type"
+              class="mb-3 flex w-full flex-col gap-1.5"
+            >
+              <CommonLabel tag="h3" size="small" class="text-muted!">{{
+                $t(group.label)
+              }}</CommonLabel>
+              <ul class="flex flex-col gap-1">
+                <li
+                  v-for="linked in group.assets"
+                  :key="linked.id"
+                  class="group flex items-center gap-2"
+                >
+                  <CommonIcon
+                    name="asset-box-seam"
+                    size="xs"
+                    class="shrink-0 text-muted"
+                    decorative
+                  />
+                  <CommonLink :link="`/assets/${linked.id}`" internal size="medium">
+                    {{ linked.name }}
+                  </CommonLink>
+                  <CommonLabel size="small" class="grow truncate text-muted!">
+                    {{
+                      [
+                        assetType(linked.asset_type_id)?.name,
+                        organization(linked.organization_id)?.name,
+                      ]
+                        .filter(Boolean)
+                        .join(', ')
+                    }}
+                  </CommonLabel>
+                  <CommonButton
+                    v-if="canManage()"
+                    v-tooltip="$t('Remove link')"
+                    icon="x-lg"
+                    size="small"
+                    variant="remove"
+                    class="opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+                    :aria-label="$t('Remove link')"
+                    @click="unlink('Asset', linked.id, group.type)"
+                  />
+                </li>
+              </ul>
+            </div>
+            <CommonButton
+              v-if="canManage()"
+              prefix-icon="link-45deg"
+              size="small"
+              variant="secondary"
+              class="mt-1"
+              @click="linkAsset"
+            >
+              {{ $t('Link asset') }}
+            </CommonButton>
           </div>
-          <CommonButton
-            v-if="canManage()"
-            prefix-icon="link-45deg"
-            size="small"
-            variant="secondary"
-            class="mt-1"
-            @click="linkAsset"
-          >
-            {{ $t('Link asset') }}
-          </CommonButton>
         </CommonSectionContainer>
 
         <CommonSectionContainer :label="__('Tickets')">

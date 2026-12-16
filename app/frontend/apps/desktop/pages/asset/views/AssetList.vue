@@ -151,7 +151,8 @@ const headers = computed<TableSimpleHeader[]>(() =>
   columns.value.map((name) => ({
     key: name,
     label: attributeByName.value.get(name)?.display || name,
-    truncate: true,
+    // truncate limits a column to max-w-32, too narrow for asset names.
+    truncate: name !== 'name',
   })),
 )
 
@@ -499,13 +500,15 @@ const hasFilters = computed(() => Object.keys(filters.value).length > 0)
                 </CommonLink>
               </template>
               <template #actions="{ item }">
-                <CommonActionMenu
-                  class="flex items-center justify-center"
-                  :actions="actions"
-                  :entity="item"
-                  button-size="medium"
-                  no-single-action-mode
-                />
+                <!-- Keep the click away from the row, which would open the asset. -->
+                <div class="flex items-center justify-center" @click.stop @keydown.stop>
+                  <CommonActionMenu
+                    :actions="actions"
+                    :entity="item"
+                    button-size="medium"
+                    no-single-action-mode
+                  />
+                </div>
               </template>
             </CommonSimpleTable>
 
@@ -556,7 +559,7 @@ const hasFilters = computed(() => Object.keys(filters.value).length > 0)
         ref="filterPopover"
         :owner="filterTarget"
         orientation="autoVertical"
-        placement="end"
+        placement="start"
       >
         <AssetFilterPanel
           v-if="filterColumn && filterType(filterColumn)"
