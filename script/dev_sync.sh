@@ -17,6 +17,8 @@ docker exec "${RAILS}" bundle exec rails r "Package::Migration.migrate('AssetMan
 
 if [[ "${1:-}" == "--assets" ]]; then
   "${ROOT}/script/dev_assets.sh"
+elif [[ "${1:-}" == "--vite" ]]; then
+  "${ROOT}/script/dev_assets.sh" --vite
 fi
 
 docker restart "${CONTAINERS[@]}"

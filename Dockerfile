@@ -12,14 +12,20 @@ COPY script/build_zpm.rb script/build_zpm.rb
 RUN ruby script/build_zpm.rb
 
 FROM docker.io/library/node:${NODE_VERSION}-trixie-slim AS node
+RUN npm -g install corepack
 
 FROM ${ZAMMAD_IMAGE} AS build
 COPY --from=node /usr/local/bin/node /tmp/node/bin/node
+COPY --from=node /usr/local/lib/node_modules/corepack /tmp/node/lib/node_modules/corepack
 COPY --chown=1000:1000 --from=package /src/dist/ /opt/zammad/packages/install/
+ENV PATH="/tmp/node/bin:${PATH}" \
+    COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+# The new (Vite) UI is built again, with the Vue pages of the package: its sources are part of the
+#   image, only node_modules has to be installed for the build.
 RUN ruby script/build/unpack_addon_packages.rb && \
+    node /tmp/node/lib/node_modules/corepack/dist/corepack.js pnpm install --frozen-lockfile && \
     touch db/schema.rb && \
-    PATH="/tmp/node/bin:${PATH}" VITE_RUBY_SKIP_ASSETS_PRECOMPILE_EXTENSION=true RAILS_LOG_TO_STDOUT= \
-      ZAMMAD_SAFE_MODE=1 DATABASE_URL=postgresql://zammad:/zammad bundle exec rake assets:precompile && \
+    RAILS_LOG_TO_STDOUT= ZAMMAD_SAFE_MODE=1 DATABASE_URL=postgresql://zammad:/zammad bundle exec rake assets:precompile && \
     version=$(ruby -rjson -e 'print JSON.parse(File.read(Dir["packages/install/AssetManagement-*.zpm"].first))["version"]') && \
     echo "$(tr -d '\n' < VERSION | sed 's/\.docker$//').am${version}.docker" > VERSION
 

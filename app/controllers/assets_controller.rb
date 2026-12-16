@@ -19,6 +19,12 @@ class AssetsController < ApplicationController
     render json: Asset.filter_facets
   end
 
+  def attributes
+    elements = ObjectManager::Object.new('Asset').attributes(current_user, nil, data_only: false)
+
+    render json: elements.map { |element| attribute_json(element) }
+  end
+
   def default_columns
     columns = Array(params[:columns]).map(&:to_s) & (Asset.column_names + ['updated_at'])
     raise Exceptions::UnprocessableEntity, __('At least one column is required.') if columns.empty?
@@ -84,6 +90,19 @@ class AssetsController < ApplicationController
   end
 
   private
+
+  def attribute_json(element)
+    attribute = element.attribute
+
+    {
+      name:        attribute.name,
+      display:     attribute.display,
+      data_type:   attribute.data_type,
+      data_option: attribute.public_data_option,
+      screens:     element.screens,
+      position:    attribute.position,
+    }
+  end
 
   def model_search_params(params)
     super.merge(filters: params.to_unsafe_h.slice(*Asset.filter_attributes.keys).compact_blank)
