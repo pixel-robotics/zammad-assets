@@ -104,3 +104,57 @@
   position: sticky;
   left: 0;
 }
+
+.password-reveal {
+  position: relative;
+  display: block;
+}
+
+.password-reveal > input {
+  padding-right: 36px;
+}
+
+.password-reveal-button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted, hsl(0, 0%, 60%));
+  cursor: pointer;
+}
+
+.password-reveal-button:hover,
+.password-reveal-button:focus-visible,
+.password-reveal-button.is-active {
+  color: var(--text-normal, hsl(0, 0%, 20%));
+}
+
+.password-reveal-button .icon {
+  display: block;
+  margin: 0;
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+.password-reveal-button::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 20px;
+  border-top: 2px solid currentColor;
+  transform: translate(-50%, -50%) rotate(-45deg);
+  opacity: 0;
+}
+
+.password-reveal-button.is-active::after {
+  opacity: 1;
+}

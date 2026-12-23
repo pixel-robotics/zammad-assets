@@ -16,6 +16,7 @@ agent UI and the new (Vue) desktop UI.
 | Asset page (`#asset/<id>`) | Fields, parent/child/related assets, linked tickets. Admins: Edit, Delete, Link asset. |
 | Ticket → Assets sidebar | Linked assets with their fields. Agents link and unlink assets. |
 | Ticket field **Asset** | Tree select (organization → asset) on ticket create and edit, for agents and customers, in every UI and the API. The package keeps its options in sync with the active assets; the asset chosen there is linked to the ticket, a changed choice moves the link. |
+| Password fields | An eye button in every password field of the legacy UI shows or hides the typed password. The new UI has it already. |
 | Permission `admin.asset` | Manage assets and types, link assets to each other. Included in the Admin role. |
 
 Agents (`ticket.agent`) can read assets and link them to tickets they may update. Customers see no asset pages, only the names in the ticket field.
