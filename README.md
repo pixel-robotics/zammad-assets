@@ -1,5 +1,7 @@
 # AssetManagement – Zammad package
 
+[![Build Status](https://drone.logivations.com/api/badges/pixel-robotics/zammad-assets/status.svg?ref=refs/heads/master)](https://drone.logivations.com/pixel-robotics/zammad-assets)
+
 Assets (robots, chargers, sensors, …) for Zammad. Admins create asset types and assets in the
 UI, agents link assets to tickets, and assets can be linked to each other as parent, child or related asset.
 
